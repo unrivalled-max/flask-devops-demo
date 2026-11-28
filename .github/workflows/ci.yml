@@ -1,7 +1,9 @@
 name: CI
 
-"on":
+on:
   push:
+    branches: ["develop"]
+  pull_request:
     branches: ["develop"]
 
 jobs:
@@ -12,17 +14,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: List files
         run: ls -la
 
-      - name: Installing requirements
-        run: pip install -r requirements.txt
+      - name: Install requirements
+        run: pip install --no-cache-dir -r requirements.txt
 
-      - name: Checking versions
+      - name: Check versions
         run: python3 --version && echo "CI works!"
 
-      - name: Pytest starts
+      - name: Validate Compose config
+        run: docker compose config -q
+
+      - name: Run pytest
         run: pytest
 
-      - name: Building a container
+      - name: Build container
         run: docker build .
